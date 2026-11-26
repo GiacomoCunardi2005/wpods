@@ -42,7 +42,7 @@ internal sealed class StereoMic : IAsyncDisposable
             await mic.UnloadStaleAsync(ct);
             mic._module = (await runner.RunAsync("pactl", ["load-module", "module-pipe-source", $"source_name={SourceName}",
                 $"file={fifo}", "format=s16le", "rate=48000", "channels=1",
-                $"source_properties=device.description=\"{name.Replace("\"", "")} HQ Mic\""], ct)).Trim();
+                $"source_properties='device.description=\"{name.Replace("\"", "").Replace("'", "")} HQ Mic\"'"], ct)).Trim();
             var info = new ProcessStartInfo("ffmpeg") { RedirectStandardInput = true, UseShellExecute = false };
             // The ASC declares 48 kHz, but 480-sample frames come at 64 kHz; +12 dB make-up gain as on Windows.
             foreach (string a in (string[])["-hide_banner", "-loglevel", "error", "-fflags", "nobuffer", "-probesize", "4096",
