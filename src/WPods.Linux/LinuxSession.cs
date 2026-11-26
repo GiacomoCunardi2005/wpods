@@ -24,6 +24,9 @@ internal sealed class LinuxSession : IAsyncDisposable
     private string? _error;
 
     public BluezDevice Device { get; }
+    public StereoMic? Mic { get; set; }
+    public bool HasStereoMic { get { lock (_stateLock) return Models.HasStereoMic(_state.ModelNumber); } }
+    public Task SendRawAsync(byte[] packet, CancellationToken ct) => SendAsync(packet, ct);
     public bool Ended => _reader.IsCompleted;
     public string? Error { get { lock (_stateLock) return _error; } }
     public (int? Count, bool Enabled) Ears
@@ -253,6 +256,7 @@ internal sealed class LinuxSession : IAsyncDisposable
             {
                 byte[] packet = await _channel.ReceiveAsync(_life.Token);
                 _first.TrySetResult();
+                Mic?.OnPacket(packet);
                 lock (_stateLock) Aap.Apply(packet, _state);
                 if (Aap.IsSetting(packet)) _firstSetting.TrySetResult();
             }
@@ -282,6 +286,7 @@ internal sealed class LinuxSession : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        if (Mic is not null) await Mic.DisposeAsync();
         await _life.CancelAsync();
         await _reader;
         await _heart;

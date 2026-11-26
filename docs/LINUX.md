@@ -14,7 +14,7 @@ This is experimental Linux support. Automated checks cover the native packet tra
 
 The packaged app includes .NET and ASP.NET Core; the SDK is needed only to build it. Their licenses and notices are retained under `notices/` in the archive. Linux x64 and ARM64 build targets are provided.
 
-On Debian/Ubuntu, the core tools can be installed with `sudo apt install bluez systemd xdg-utils`. The optional ear pause feature additionally needs `playerctl` and `pactl` (`sudo apt install playerctl pulseaudio-utils`). With PipeWire, its PulseAudio compatibility server must be running for `pactl` to work. Use your distribution's Bluetooth settings to turn Bluetooth on and pair the AirPods before opening WPods.
+On Debian/Ubuntu, the core tools can be installed with `sudo apt install bluez systemd xdg-utils`. The optional ear pause feature additionally needs `playerctl` and `pactl` (`sudo apt install playerctl pulseaudio-utils`). The HQ mic needs `ffmpeg` and `pactl` (`sudo apt install ffmpeg pulseaudio-utils`); without them WPods logs a mic error and everything else keeps working. With PipeWire, its PulseAudio compatibility server must be running for `pactl` to work. Use your distribution's Bluetooth settings to turn Bluetooth on and pair the AirPods before opening WPods.
 
 ## Build and install
 
@@ -61,7 +61,8 @@ The Linux build shares the Windows app's AAP packet builder/parser, device state
 | Hearing Aid / Media Assist | Shown only after enrollment/record reports; preserves the reported hearing curves; configure hearing settings on an Apple device first |
 | Heart rate | AirPods Pro 3 stream and BPM; not for medical use |
 | Audio and hands-free microphone | Provided by the Linux audio stack; hands-free may reduce playback quality |
-| Stereo microphone, HD voice takeover and mic processing | Not implemented in the Linux build |
+| Studio-quality mic (AirPods 4, 4 ANC, 5, Pro 2, Pro 3, Max 2) | Source **"<AirPods name> HQ Mic"** (`wpods_mic`): AAP 0x58 AAC-ELD stream decoded by `ffmpeg`, so playback stays A2DP stereo. Streams only while an app records from it; +12 dB make-up gain |
+| HD voice takeover and mic processing (noise models, voice enhancement) | Not implemented in the Linux build |
 | Mixer, low latency keep-alive, global hotkeys, tray icon, nearby popup | Not implemented in the Linux build |
 | Languages | Linux dashboard is currently English |
 | Updates | Install a newly built/extracted archive manually |
@@ -88,6 +89,7 @@ To uninstall, quit WPods, run the extracted archive's `./install.sh --uninstall`
 - **Cannot open AAP / connection timeout:** open the case or wear the AirPods, connect in Bluetooth settings, stop another app using AAP, then retry Connect. Apple-device automatic switching can take the link away. Reconnecting may be needed after suspend. Report the model, distribution, BlueZ version and full error.
 - **Permission denied:** use a normal logged-in desktop session with access to BlueZ's system D-Bus API. Do not run WPods as root or grant capabilities to the .NET host. System Bluetooth policy can restrict Device1.Connect or custom L2CAP sockets; consult your distribution's Bluetooth policy.
 - **Expired dashboard session:** launch WPods again from the menu. A previous browser tab cannot reuse its token after a restart.
+- **No HQ Mic source / silent HQ Mic:** install `ffmpeg` and `pactl`, then reconnect. Pick "<AirPods name> HQ Mic" as the app's input, not the Hands-Free headset mic, and keep the card on an A2DP profile. If you previously set `bluetooth.autoswitch-to-headset-profile = false` in WirePlumber to avoid mono audio, keep it: the HQ Mic does not need Hands-Free.
 - **No automatic pause:** install `playerctl` and `pactl`, enable the checkbox, select AirPods as default output and use an MPRIS-compatible player. WPods deliberately does not pause audio on a different output.
 
 ## Automated checks and hardware validation

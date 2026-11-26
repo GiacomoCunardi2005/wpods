@@ -28,6 +28,7 @@ internal static partial class Program
             ("Cancel while BlueZ is connecting", TestCancel),
             ("MPRIS pause/resume only on the selected audio output", TestEarPause),
             ("Local dashboard authentication, binding and shutdown", () => TestDashboard(args.Single())),
+            ("Stereo mic Matroska framing for the ffmpeg decoder", TestStereoMicFraming),
         ];
         int failures = 0;
         foreach ((string name, Func<Task> run) in checks)
@@ -62,6 +63,27 @@ internal static partial class Program
         byte[] address = L2cap.Address(Device.Address, 0x1001);
         Equal("1F00011066554433221100000000", Convert.ToHexString(address));
         return Task.CompletedTask;
+    }
+
+    private static async Task TestStereoMicFraming()
+    {
+        byte[] header = StereoMic.Header();
+        Equal("1A45DFA3", Convert.ToHexString(header, 0, 4));
+        byte[] first = StereoMic.Block([0x01, 0x02], 0), second = StereoMic.Block([0x01, 0x02], 1);
+        Equal("1F43B675", Convert.ToHexString(first, 0, 4)); // a Cluster opens every 10 s of blocks
+        Equal("A3", Convert.ToHexString(second, 0, 1));
+        Equal(true, StereoMic.Block([0x01], 1000)[0] == 0x1F);
+        string file = Path.Combine(Path.GetTempPath(), $"wpods-mic-{Environment.ProcessId}.mkv");
+        await File.WriteAllBytesAsync(file, [.. header, .. first, .. second]);
+        try
+        {
+            // ffprobe must see the AAC-ELD AudioSpecificConfig as the track's codec parameters.
+            string probe = await new ProcessRunner().RunAsync("ffprobe", ["-v", "error", "-show_entries",
+                "stream=codec_name,sample_rate,channels", "-of", "csv=p=0", file], CancellationToken.None);
+            Equal("aac,48000,1", probe.Trim());
+        }
+        catch (IOException e) when (e.Message.StartsWith("Cannot start")) { Console.WriteLine("SKIP ffprobe not installed"); }
+        finally { File.Delete(file); }
     }
 
     private static async Task TestNative()

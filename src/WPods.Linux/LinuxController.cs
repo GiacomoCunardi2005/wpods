@@ -8,6 +8,7 @@ internal sealed class LinuxController : BackgroundService
     private readonly IBluez _bluez;
     private readonly Preferences _preferences;
     private readonly EarPause _earPause;
+    private readonly ICommandRunner _runner;
     private readonly Func<BluezDevice, CancellationToken, Task<IPacketChannel>> _open;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly Lock _viewLock = new();
@@ -25,6 +26,7 @@ internal sealed class LinuxController : BackgroundService
         _bluez = bluez;
         _preferences = preferences;
         _earPause = new EarPause(runner);
+        _runner = runner;
         _open = open ?? L2cap.OpenAsync;
     }
 
@@ -153,6 +155,7 @@ internal sealed class LinuxController : BackgroundService
             session = new LinuxSession(device, channel, _preferences);
             lock (_viewLock) _session = session;
             await session.StartAsync(opening.Token);
+            if (session.HasStereoMic) session.Mic = await StereoMic.TryStartAsync(device.Name, _runner, session.SendRawAsync, opening.Token);
             _preferences.LastDevice = device.Address;
             _preferences.Save();
             _earPause.Reset();
