@@ -1,0 +1,36 @@
+name: Linux
+
+on:
+  push:
+    paths: ['src/WPods.Linux/**', 'src/WPods/Core/**', 'tests/WPods.Linux.Tests/**', 'linux/**', 'build-linux.sh', 'global.json', 'Directory.Build.props', 'WPods.Linux.slnx', 'docs/LINUX.md', '.github/workflows/linux.yml']
+  pull_request:
+    paths: ['src/WPods.Linux/**', 'src/WPods/Core/**', 'tests/WPods.Linux.Tests/**', 'linux/**', 'build-linux.sh', 'global.json', 'Directory.Build.props', 'WPods.Linux.slnx', 'docs/LINUX.md', '.github/workflows/linux.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            rid: linux-x64
+          - os: ubuntu-24.04-arm
+            rid: linux-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Build standalone package
+        run: ./build-linux.sh '${{ matrix.rid }}'
+      - name: Check native transport, sessions and dashboard
+        run: |
+          dotnet run --project tests/WPods.Linux.Tests/WPods.Linux.Tests.csproj -c Release --runtime '${{ matrix.rid }}' -- \
+            'src/WPods.Linux/bin/Release/net10.0/${{ matrix.rid }}/WPods.Linux.dll'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WPods-${{ matrix.rid }}
+          path: dist/*.tar.gz

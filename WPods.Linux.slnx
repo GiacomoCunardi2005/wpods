@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/WPods.Linux/WPods.Linux.csproj" />
+  <Project Path="tests/WPods.Linux.Tests/WPods.Linux.Tests.csproj" />
+</Solution>

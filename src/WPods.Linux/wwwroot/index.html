@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>WPods</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><h1>WPods <small>Linux</small></h1><span id="status" role="status">Starting…</span></header>
+    <p id="error" class="error" role="alert" hidden></p>
+    <section aria-label="AirPods connection">
+      <label for="devices">Your AirPods</label>
+      <select id="devices" aria-label="Your paired AirPods"></select>
+      <div class="actions">
+        <button id="connect" type="button">Connect</button>
+        <button id="disconnect" type="button">Disconnect</button>
+        <button id="cancel" type="button" hidden>Cancel</button>
+      </div>
+      <p id="empty" hidden>Pair your AirPods in your desktop’s Bluetooth settings, then return here. This list refreshes automatically.</p>
+    </section>
+    <section id="device" hidden>
+      <h2 id="name"></h2><p id="model" class="muted"></p>
+      <div id="batteries" class="batteries" aria-live="polite"></div>
+      <p id="ears" class="muted"></p>
+      <p id="heart" aria-live="polite" hidden></p>
+      <div id="controls"></div>
+    </section>
+    <section>
+      <label class="row" for="autoPause"><span>Pause media when an AirPod is removed<small>Requires playerctl and pactl. Applies when AirPods are the default output. Media paused by WPods resumes if an AirPod returns within 15 seconds.</small></span><input id="autoPause" type="checkbox"></label>
+    </section>
+    <footer>
+      <p>Sound and microphone use your desktop’s Bluetooth audio settings. Stereo mic processing, mixer, nearby popup and global hotkeys from the Windows app are not available in this Linux build.</p>
+      <p>Keep WPods running for controls and ear detection. Closing this browser tab leaves it running.</p>
+      <a href="LICENSE.txt" target="_blank" rel="noopener">GPL-3.0 license</a> · <a href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Third-party notices</a>
+      <p><button id="quit" type="button">Quit WPods</button></p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -14,6 +14,9 @@
 
 </div>
 
+> [!NOTE]
+> **Linux:** an experimental BlueZ host with a local browser dashboard is available to build from source. See [Linux setup, features and validation status](docs/LINUX.md). Linux currently supports AirPods controls and status; Windows-specific audio processing and integrations are not ported. Physical AirPods validation is still pending.
+
 > [!TIP]
 > **No Test Mode. No Secure Boot changes.** Most AirPods apps for Windows ask you to switch Windows into Test Mode to get all their features, which lowers your PC's security. WPods doesn't: you install it like any other app, and Secure Boot stays on. To our knowledge, WPods is the only AirPods app for Windows that gives you every feature this way.
 
